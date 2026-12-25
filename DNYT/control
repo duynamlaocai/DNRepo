@@ -1,0 +1,11 @@
+Package: com.duynamlaocai.dnyt
+Name: DNYT
+Version: 1.3.2
+Architecture: iphoneos-arm64
+Description: Open-source YouTube enhancement with downloads, SponsorBlock, background playback and interface controls (speed picker next to quality)
+Maintainer: duynamlaocai
+Author: itzzace
+Section: Tweaks
+Depends: mobilesubstrate | ellekit, firmware (>= 15.0)
+Homepage: https://github.com/duynamlaocai/DNRepo
+Tag: role::enduser

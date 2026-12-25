@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DNRepo — Sileo Repository</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; background: #0b0c10; color: #f2f4f8; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+    .card { max-width: 560px; width: 100%; background: #14161d; border: 1px solid #262a36; border-radius: 18px; padding: 28px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    p { color: #a4adc0; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 22px 0; }
+    .btn { display: inline-block; padding: 11px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+    .primary { background: #2d7ff9; color: #fff; }
+    .ghost { background: #222633; color: #f2f4f8; }
+    code { display: block; background: #0e1016; border: 1px solid #262a36; padding: 10px 12px; border-radius: 8px; color: #7cc4ff; word-break: break-all; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>DNRepo</h1>
+    <p>Shared iOS tweak &amp; TrollFools repository (roothide &amp; rootless). Includes <strong>DNYT</strong> and other iOS packages.</p>
+    <div class="actions">
+      <a class="btn primary" href="sileo://source/https://duynamlaocai.github.io/DNRepo/">Add to Sileo</a>
+      <button class="btn ghost" id="copy" type="button">Copy Repo URL</button>
+      <a class="btn ghost" href="https://github.com/duynamlaocai/DNRepo/releases">Releases &amp; TrollFools ZIP</a>
+    </div>
+    <code>https://duynamlaocai.github.io/DNRepo/</code>
+  </div>
+  <script>
+    document.getElementById('copy').onclick = () => {
+      navigator.clipboard.writeText('https://duynamlaocai.github.io/DNRepo/');
+      document.getElementById('copy').textContent = 'Copied!';
+    };
+  </script>
+</body>
+</html>

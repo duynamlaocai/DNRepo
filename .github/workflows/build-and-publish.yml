@@ -1,0 +1,150 @@
+name: Build & Publish DNRepo
+
+on:
+  push:
+    branches: [main]
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Test DNYT
+        run: python3 -m unittest discover -s DNYT/Tests -v
+
+  build-dnyt:
+    needs: test
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: rootless
+            suffix: rootless
+          - scheme: roothide
+            suffix: roothide
+    env:
+      THEOS: ${{ github.workspace }}/.theos
+      CI: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache Theos
+        id: cache-theos
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.theos
+          key: roothide-theos-${{ runner.os }}-v1
+
+      - name: Setup Theos
+        if: steps.cache-theos.outputs.cache-hit != 'true'
+        run: bash -c "$(curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos)"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build DNYT
+        working-directory: DNYT
+        run: |
+          make clean
+          make package FINALPACKAGE=1 \
+            THEOS_PACKAGE_SCHEME="${{ matrix.scheme }}" \
+            DISABLE_ROOTLESS_COMPAT_WARNING=1
+
+      - name: Package artifacts
+        working-directory: DNYT
+        run: |
+          deb="$(ls packages/*.deb | head -1)"
+          version="$(awk '/^Version:/ {print $2}' control | tr -d '\r')"
+          mkdir -p ../artifacts
+          cp "$deb" "../artifacts/com.duynamlaocai.dnyt_${version}_${{ matrix.suffix }}.deb"
+          if [[ "${{ matrix.scheme }}" == "roothide" ]]; then
+            mkdir -p trollfools_stage
+            cp dist/DNYT.dylib trollfools_stage/DNYT.dylib
+            cp -R Resources/DNYT.bundle trollfools_stage/DNYT.bundle
+            (cd trollfools_stage && zip -r "../../artifacts/DNYT_${version}_trollfools.zip" DNYT.dylib DNYT.bundle)
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: DNYT-${{ matrix.suffix }}
+          path: artifacts/*
+          if-no-files-found: error
+
+  publish:
+    needs: build-dnyt
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Install tools
+        run: sudo apt-get update && sudo apt-get install -y dpkg-dev bzip2 xz-utils
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: DNYT-*
+          merge-multiple: true
+          path: fresh
+
+      - name: Attach packages to release
+        if: github.event_name == 'release'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release upload "${{ github.event.release.tag_name }}" fresh/*.deb fresh/*.zip --clobber
+
+      - name: Collect all packages
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p site/debs
+          cp debs/*.deb site/debs/ 2>/dev/null || true
+          cp fresh/*.deb site/debs/ 2>/dev/null || true
+          for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
+            gh release download "$tag" --pattern '*.deb' --dir site/debs --clobber || true
+          done
+          ls -la site/debs
+
+      - name: Build APT / Sileo index
+        run: |
+          cd site
+          dpkg-scanpackages --multiversion debs > Packages
+          gzip -9kf Packages
+          bzip2 -9kf Packages
+          xz -9kf Packages
+          printf '' > .nojekyll
+          date_now="$(date -Ru | sed 's/+0000/GMT/')"
+          {
+            echo "Origin: DNRepo"
+            echo "Label: DNRepo"
+            echo "Suite: stable"
+            echo "Version: 1.0"
+            echo "Codename: ios"
+            echo "Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e"
+            echo "Components: main"
+            echo "Description: DNRepo - Shared iOS tweak repository (roothide & rootless)"
+            echo "Date: $date_now"
+          } > Release
+          for algo in MD5Sum:md5sum SHA1:sha1sum SHA256:sha256sum; do
+            label="${algo%%:*}"
+            tool="${algo##*:}"
+            echo "$label:" >> Release
+            for file in Packages Packages.gz Packages.bz2 Packages.xz; do
+              echo " $($tool "$file" | cut -d' ' -f1) $(stat -c%s "$file") $file" >> Release
+            done
+          done
+          cat Release
+
+      - name: Copy landing page
+        run: cp web/index.html site/index.html
+
+      - uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_dir: ./site
+          publish_branch: gh-pages
+          force_orphan: true
