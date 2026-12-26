@@ -76,8 +76,109 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  build-chatgpt16:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Select Xcode
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app/Contents/Developer || true
+          xcodebuild -version
+
+      - name: Install XcodeGen, ldid, and dpkg
+        run: brew install xcodegen ldid dpkg
+
+      - name: Generate Xcode Project
+        working-directory: ChatGPT16
+        run: xcodegen generate
+
+      - name: Build Unsigned Release App (iOS 16 arm64)
+        working-directory: ChatGPT16
+        run: |
+          xcodebuild \
+            -project ChatGPT16.xcodeproj \
+            -scheme ChatGPT16 \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            ARCHS=arm64
+
+      - name: Sign with ldid & Package IPA + Sileo DEBs
+        working-directory: ChatGPT16
+        run: |
+          VER=$(grep 'MARKETING_VERSION:' project.yml | sed -E 's/.*"([^"]+)".*/\1/')
+          mkdir -p ../artifacts Payload
+          rm -rf Payload/*
+          cp -R build/Build/Products/Release-iphoneos/ChatGPT16.app Payload/
+          ldid -Sentitlements.plist Payload/ChatGPT16.app
+          zip -qry "../artifacts/ChatGPT16-v${VER}-iOS16.ipa" Payload
+
+          for arch_pair in "iphoneos-arm64:rootless" "iphoneos-arm64e:roothide"; do
+            ARCH="${arch_pair%%:*}"
+            SUFFIX="${arch_pair##*:}"
+            STAGE="deb_${SUFFIX}"
+            rm -rf "${STAGE}"
+            mkdir -p "${STAGE}/DEBIAN" "${STAGE}/var/jb/Applications"
+            cp -R Payload/ChatGPT16.app "${STAGE}/var/jb/Applications/"
+
+            cat > "${STAGE}/DEBIAN/control" <<EOF
+          Package: com.duynamlaocai.chatgpt16
+          Name: ChatGPT (iOS 16)
+          Version: ${VER}
+          Architecture: ${ARCH}
+          Description: ChatGPT client optimized for iOS 16 (iPhone 14 Pro Max / Dynamic Island) with Sileo DNRepo integration.
+          Maintainer: duynamlaocai
+          Author: duynamlaocai
+          Section: Networking
+          Depends: firmware (>= 16.0)
+          Homepage: https://duynamlaocai.github.io/DNRepo/
+          Tag: role::enduser
+          EOF
+            sed -i '' 's/^          //' "${STAGE}/DEBIAN/control"
+
+            cat > "${STAGE}/DEBIAN/postinst" <<'EOF'
+          #!/bin/sh
+          set -e
+          if command -v uicache >/dev/null 2>&1; then
+            uicache -p /var/jb/Applications/ChatGPT16.app || true
+          elif [ -x /var/jb/usr/bin/uicache ]; then
+            /var/jb/usr/bin/uicache -p /var/jb/Applications/ChatGPT16.app || true
+          fi
+          exit 0
+          EOF
+            sed -i '' 's/^          //' "${STAGE}/DEBIAN/postinst"
+
+            cat > "${STAGE}/DEBIAN/postrm" <<'EOF'
+          #!/bin/sh
+          set -e
+          if command -v uicache >/dev/null 2>&1; then
+            uicache -u /var/jb/Applications/ChatGPT16.app || true
+          elif [ -x /var/jb/usr/bin/uicache ]; then
+            /var/jb/usr/bin/uicache -u /var/jb/Applications/ChatGPT16.app || true
+          fi
+          exit 0
+          EOF
+            sed -i '' 's/^          //' "${STAGE}/DEBIAN/postrm"
+
+            chmod 0755 "${STAGE}/DEBIAN/postinst" "${STAGE}/DEBIAN/postrm"
+            dpkg-deb -Zgzip --root-owner-group -b "${STAGE}" "../artifacts/com.duynamlaocai.chatgpt16_${VER}_${SUFFIX}.deb"
+          done
+
+          ls -lh ../artifacts
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ChatGPT16
+          path: artifacts/*
+          if-no-files-found: error
+
   publish:
-    needs: build-dnyt
+    needs: [build-dnyt, build-chatgpt16]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -91,23 +192,30 @@ jobs:
           merge-multiple: true
           path: fresh
 
+      - uses: actions/download-artifact@v8
+        with:
+          name: ChatGPT16
+          path: fresh
+
       - name: Attach packages to release
         if: github.event_name == 'release'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release upload "${{ github.event.release.tag_name }}" fresh/*.deb fresh/*.zip --clobber
+        run: gh release upload "${{ github.event.release.tag_name }}" fresh/*.deb fresh/*.zip fresh/*.ipa --clobber
 
-      - name: Collect all packages
+      - name: Collect all packages and IPAs
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p site/debs
+          mkdir -p site/debs site/ipas
           cp debs/*.deb site/debs/ 2>/dev/null || true
           cp fresh/*.deb site/debs/ 2>/dev/null || true
+          cp fresh/*.ipa site/ipas/ 2>/dev/null || true
           for tag in $(gh release list --limit 100 --json tagName -q '.[].tagName'); do
             gh release download "$tag" --pattern '*.deb' --dir site/debs --clobber || true
+            gh release download "$tag" --pattern '*.ipa' --dir site/ipas --clobber || true
           done
-          ls -la site/debs
+          ls -la site/debs site/ipas
 
       - name: Build APT / Sileo index
         run: |
@@ -126,7 +234,7 @@ jobs:
             echo "Codename: ios"
             echo "Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e"
             echo "Components: main"
-            echo "Description: DNRepo - Shared iOS tweak repository (roothide & rootless)"
+            echo "Description: DNRepo - Shared iOS tweak & IPA repository (roothide & rootless)"
             echo "Date: $date_now"
           } > Release
           for algo in MD5Sum:md5sum SHA1:sha1sum SHA256:sha256sum; do

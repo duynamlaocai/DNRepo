@@ -1,0 +1,34 @@
+name: ChatGPT16
+options:
+  bundleIdPrefix: com.duynamlaocai
+  deploymentTarget:
+    iOS: "16.0"
+
+targets:
+  ChatGPT16:
+    type: application
+    platform: iOS
+    deploymentTarget: "16.0"
+    sources:
+      - path: Sources
+        excludes:
+          - Info.plist
+    info:
+      path: Sources/Info.plist
+    entitlements:
+      path: entitlements.plist
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.duynamlaocai.chatgpt16
+        PRODUCT_NAME: ChatGPT16
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.10"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+        SUPPORTED_PLATFORMS: iphoneos
+        TARGETED_DEVICE_FAMILY: "1,2"
+        ARCHS: arm64
