@@ -177,8 +177,62 @@ jobs:
           path: artifacts/*
           if-no-files-found: error
 
+  build-chatgpt16fix:
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - scheme: rootless
+            suffix: rootless
+          - scheme: roothide
+            suffix: roothide
+    env:
+      THEOS: ${{ github.workspace }}/.theos
+      CI: true
+    steps:
+      - uses: actions/checkout@v6
+
+      - name: Cache Theos
+        id: cache-theos
+        uses: actions/cache@v4
+        with:
+          path: ${{ github.workspace }}/.theos
+          key: roothide-theos-${{ runner.os }}-v1
+
+      - name: Setup Theos
+        if: steps.cache-theos.outputs.cache-hit != 'true'
+        run: bash -c "$(curl -fsSL https://raw.githubusercontent.com/roothide/theos/master/bin/install-theos)"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build ChatGPT16Fix
+        working-directory: ChatGPT16Fix
+        run: |
+          make clean
+          make package FINALPACKAGE=1 \
+            THEOS_PACKAGE_SCHEME="${{ matrix.scheme }}" \
+            DISABLE_ROOTLESS_COMPAT_WARNING=1
+
+      - name: Package artifacts
+        working-directory: ChatGPT16Fix
+        run: |
+          deb="$(ls packages/*.deb | head -1)"
+          version="$(awk '/^Version:/ {print $2}' control | tr -d '\r')"
+          mkdir -p ../artifacts
+          cp "$deb" "../artifacts/com.duynamlaocai.chatgpt16fix_${version}_${{ matrix.suffix }}.deb"
+          if [[ "${{ matrix.scheme }}" == "rootless" ]]; then
+            cp dist/ChatGPT16Fix.dylib "../artifacts/ChatGPT16Fix.dylib"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ChatGPT16Fix-${{ matrix.suffix }}
+          path: artifacts/*
+          if-no-files-found: error
+
   publish:
-    needs: [build-dnyt, build-chatgpt16]
+    needs: [build-dnyt, build-chatgpt16, build-chatgpt16fix]
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
@@ -195,6 +249,12 @@ jobs:
       - uses: actions/download-artifact@v8
         with:
           name: ChatGPT16
+          path: fresh
+
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: ChatGPT16Fix-*
+          merge-multiple: true
           path: fresh
 
       - name: Attach packages to release

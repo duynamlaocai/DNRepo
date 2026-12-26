@@ -1,0 +1,11 @@
+Package: com.duynamlaocai.chatgpt16fix
+Name: ChatGPT16Fix
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: Fixes raw <box>/<row>/<badge> widget markup on ChatGPT iOS 16, keeps version spoof active, and adds a toggleable Read Aloud (TTS) button below every assistant answer.
+Maintainer: duynamlaocai
+Author: duynamlaocai
+Section: Tweaks
+Depends: firmware (>= 15.0)
+Homepage: https://duynamlaocai.github.io/DNRepo/
+Tag: role::enduser
