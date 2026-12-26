@@ -1,0 +1,106 @@
+Package: com.duynamlaocai.chatgpt16
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Maintainer: duynamlaocai
+Depends: firmware (>= 16.0)
+Filename: debs/com.duynamlaocai.chatgpt16_1.0.0_roothide.deb
+Size: 231636
+MD5sum: f2e6f2c012478d343aabd9fe6998b259
+SHA1: bd063e36f3efd898416e88a768e3003e5f53d74d
+SHA256: 22de7c36349a628c8404a0f9a998ad38e3f9bceaf040a2a41294beb54fce013a
+Section: Networking
+Homepage: https://duynamlaocai.github.io/DNRepo/
+Description: ChatGPT client optimized for iOS 16 (iPhone 14 Pro Max / Dynamic Island) with Sileo DNRepo integration.
+Tag: role::enduser
+Author: duynamlaocai
+Name: ChatGPT (iOS 16)
+
+Package: com.duynamlaocai.chatgpt16
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Maintainer: duynamlaocai
+Depends: firmware (>= 16.0)
+Filename: debs/com.duynamlaocai.chatgpt16_1.0.0_rootless.deb
+Size: 231636
+MD5sum: 996f95c55f7abfd09b998e6406a53ccd
+SHA1: 1485b14f1c3533c102a1dfce95d5886569fc4a1a
+SHA256: 9055f01fa416d96c70494d644c6e0bba51bb6d163c8fce7dea8e69b7d4548e89
+Section: Networking
+Homepage: https://duynamlaocai.github.io/DNRepo/
+Description: ChatGPT client optimized for iOS 16 (iPhone 14 Pro Max / Dynamic Island) with Sileo DNRepo integration.
+Tag: role::enduser
+Author: duynamlaocai
+Name: ChatGPT (iOS 16)
+
+Package: com.duynamlaocai.chatgpt16fix
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Maintainer: duynamlaocai
+Installed-Size: 108
+Depends: firmware (>= 15.0)
+Filename: debs/com.duynamlaocai.chatgpt16fix_1.0.0_rootless.deb
+Size: 16818
+MD5sum: 9ce54715babf3a315818d89f164e48eb
+SHA1: d0aeef2945f5159144ee5f94cbfa97b4097d481e
+SHA256: e4e9dccfa398710abb23319c666005df372d318c2d0cf7f48e6479216500cb1f
+Section: Tweaks
+Homepage: https://duynamlaocai.github.io/DNRepo/
+Description: Fixes raw <box>/<row>/<badge> widget markup on ChatGPT iOS 16, keeps version spoof active, and adds a toggleable Read Aloud (TTS) button below every assistant answer.
+Tag: role::enduser
+Author: duynamlaocai
+Name: ChatGPT16Fix
+
+Package: com.duynamlaocai.chatgpt16fix
+Version: 1.0.0
+Architecture: iphoneos-arm64e
+Maintainer: duynamlaocai
+Installed-Size: 108
+Depends: firmware (>= 15.0)
+Filename: debs/com.duynamlaocai.chatgpt16fix_1.0.0_roothide.deb
+Size: 16736
+MD5sum: 0aea686bfab102da3755473fbd718dd6
+SHA1: 587be8ed1f79eb7742ef9f79827fcd97fda6de18
+SHA256: b2b3e530ab9dd10b8e68b07af987015b543e85915ab674727affa63150028e29
+Section: Tweaks
+Homepage: https://duynamlaocai.github.io/DNRepo/
+Description: Fixes raw <box>/<row>/<badge> widget markup on ChatGPT iOS 16, keeps version spoof active, and adds a toggleable Read Aloud (TTS) button below every assistant answer.
+Tag: role::enduser
+Author: duynamlaocai
+Name: ChatGPT16Fix
+
+Package: com.duynamlaocai.dnyt
+Version: 1.3.2
+Architecture: iphoneos-arm64
+Maintainer: duynamlaocai
+Installed-Size: 8792
+Depends: mobilesubstrate | ellekit, firmware (>= 15.0)
+Filename: debs/com.duynamlaocai.dnyt_1.3.2_rootless.deb
+Size: 2671694
+MD5sum: e3969e3327224b2dba469c3a052226fa
+SHA1: 0c5b304d9a54957287e259f054c3e49b94ece880
+SHA256: a0b82899303f1f184fac903b53dff09ff689c2037e89e492d4fa3ab0b757a610
+Section: Tweaks
+Homepage: https://github.com/duynamlaocai/DNRepo
+Description: Open-source YouTube enhancement with downloads, SponsorBlock, background playback and interface controls (speed picker next to quality)
+Tag: role::enduser
+Author: itzzace
+Name: DNYT
+
+Package: com.duynamlaocai.dnyt
+Version: 1.3.2
+Architecture: iphoneos-arm64e
+Maintainer: duynamlaocai
+Installed-Size: 8792
+Depends: mobilesubstrate | ellekit, firmware (>= 15.0)
+Filename: debs/com.duynamlaocai.dnyt_1.3.2_roothide.deb
+Size: 2674234
+MD5sum: 395ec60a674a4704811365aff09d8a07
+SHA1: 4e7701dc5b164147d7468ee44b13fb35e2b022f6
+SHA256: af0b6486df2c6aabdd4acd6f6a7a8f7a3158ca884df7bf5e2497de2418a4e804
+Section: Tweaks
+Homepage: https://github.com/duynamlaocai/DNRepo
+Description: Open-source YouTube enhancement with downloads, SponsorBlock, background playback and interface controls (speed picker next to quality)
+Tag: role::enduser
+Author: itzzace
+Name: DNYT
+

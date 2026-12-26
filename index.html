@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>DNRepo — Sileo &amp; IPA Repository</title>
+  <style>
+    body { font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", sans-serif; background: #0b0c10; color: #f2f4f8; margin: 0; padding: 40px 20px; display: flex; justify-content: center; }
+    .card { max-width: 580px; width: 100%; background: #14161d; border: 1px solid #262a36; border-radius: 18px; padding: 28px; }
+    h1 { margin: 0 0 8px; font-size: 26px; }
+    h2 { margin: 24px 0 10px; font-size: 16px; color: #cfd6e6; }
+    p { color: #a4adc0; line-height: 1.5; }
+    .actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0; }
+    .btn { display: inline-block; padding: 11px 16px; border-radius: 10px; text-decoration: none; font-weight: 600; font-size: 14px; cursor: pointer; border: none; }
+    .primary { background: #2d7ff9; color: #fff; }
+    .emerald { background: #10a37f; color: #fff; }
+    .ghost { background: #222633; color: #f2f4f8; }
+    code { display: block; background: #0e1016; border: 1px solid #262a36; padding: 10px 12px; border-radius: 8px; color: #7cc4ff; word-break: break-all; }
+    .pkg { background: #0e1016; border: 1px solid #262a36; border-radius: 12px; padding: 14px 16px; margin-top: 12px; }
+    .pkg strong { display: block; margin-bottom: 4px; color: #f2f4f8; }
+    .pkg span { font-size: 13px; color: #94a0b8; display: block; margin-bottom: 10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>DNRepo</h1>
+    <p>Shared iOS tweak, TrollStore IPA &amp; TrollFools repository (roothide &amp; rootless) for iOS 16+.</p>
+    <div class="actions">
+      <a class="btn primary" href="sileo://source/https://duynamlaocai.github.io/DNRepo/">Add to Sileo</a>
+      <button class="btn ghost" id="copy" type="button">Copy Repo URL</button>
+      <a class="btn ghost" href="https://github.com/duynamlaocai/DNRepo/releases">Releases</a>
+    </div>
+    <code>https://duynamlaocai.github.io/DNRepo/</code>
+
+    <h2>Featured Downloads</h2>
+    <div class="pkg">
+      <strong>ChatGPT (iOS 16 / iPhone 14 Pro Max) — v1.0.0</strong>
+      <span>Native SwiftUI + WKWebView client for iOS 16.0+ (TrollStore IPA &amp; Sileo rootless/roothide DEB) with OAuth popup support, voice/camera permissions, and quick Sileo shortcut.</span>
+      <a class="btn emerald" href="./ipas/ChatGPT16-v1.0.0-iOS16.ipa">Download IPA (TrollStore)</a>
+    </div>
+    <div class="pkg">
+      <strong>DNYT — YouTube Enhancement</strong>
+      <span>Available directly in Sileo (rootless &amp; roothide) and as TrollFools ZIP in GitHub Releases.</span>
+    </div>
+  </div>
+  <script>
+    document.getElementById('copy').onclick = () => {
+      navigator.clipboard.writeText('https://duynamlaocai.github.io/DNRepo/');
+      document.getElementById('copy').textContent = 'Copied!';
+    };
+  </script>
+</body>
+</html>

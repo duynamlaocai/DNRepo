@@ -1,0 +1,24 @@
+Origin: DNRepo
+Label: DNRepo
+Suite: stable
+Version: 1.0
+Codename: ios
+Architectures: iphoneos-arm iphoneos-arm64 iphoneos-arm64e
+Components: main
+Description: DNRepo - Shared iOS tweak & IPA repository (roothide & rootless)
+Date: Sat, 26 Dec 2026 06:31:16 GMT
+MD5Sum:
+ 1f34bcce2423b12209567ced8aa446d7 3971 Packages
+ 4f0f92da229b844e356464219715d4c4 1299 Packages.gz
+ 674a26fded8aa173e62a0c5d411713db 1554 Packages.bz2
+ ee54948e8a4ab0c57aaee91e60637dce 1352 Packages.xz
+SHA1:
+ dea593917766d98ae5d6dea497336e611da419fb 3971 Packages
+ 8a43341218d34f96e5a2cd6e87bef37b8deae0cd 1299 Packages.gz
+ 14ed06afd33bbb7fdbe5e970fc6af25da4bf52b9 1554 Packages.bz2
+ fa589eb9e40ce4304aed44a76f9ffa064c6eac57 1352 Packages.xz
+SHA256:
+ 9f4eb68d15b3cb21be487b0bd905f0eb4c79a46eff71897bd19ce743584a6194 3971 Packages
+ 9ebf819a4e0e6de279cc099bb922b9a2f4cc1cfe971db91ea878c108f17d611d 1299 Packages.gz
+ b06b19117687c581c8b5d7a2bb9e836719454ee6fabda0a1368b790d47950db4 1554 Packages.bz2
+ 45bf613b5df5b7e5572f8c2d844f2226eae4e37b0335b2e92d9ead86f2e48c0a 1352 Packages.xz
